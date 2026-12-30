@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>My AI Chat</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+    #log { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1rem; }
+    .msg { padding: 0.75rem 1rem; border-radius: 10px; white-space: pre-wrap; }
+    .user { background: #e8f0fe; align-self: flex-end; }
+    .assistant { background: #f3f4f6; align-self: flex-start; }
+    form { display: flex; gap: 0.5rem; }
+    input { flex: 1; padding: 0.75rem; font-size: 1rem; }
+    button { padding: 0.75rem 1.25rem; font-size: 1rem; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>My AI Chat</h1>
+  <div id="log"></div>
+  <form id="form">
+    <input id="input" placeholder="Say something..." autocomplete="off" required />
+    <button type="submit">Send</button>
+  </form>
+
+  <script>
+    const history = [];
+    const log = document.getElementById("log");
+    const form = document.getElementById("form");
+    const input = document.getElementById("input");
+
+    function addBubble(role, text) {
+      const div = document.createElement("div");
+      div.className = `msg ${role}`;
+      div.textContent = text;
+      log.appendChild(div);
+      div.scrollIntoView({ behavior: "smooth" });
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+
+      history.push({ role: "user", content: text });
+      addBubble("user", text);
+
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: history }),
+      });
+      const data = await res.json();
+      const reply = data.reply || data.error || "No response";
+      history.push({ role: "assistant", content: reply });
+      addBubble("assistant", reply);
+    });
+  </script>
+</body>
+</html>
